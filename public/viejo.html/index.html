@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL PULPO · Recargas Digitales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Solo estilos visuales - Sin datos sensibles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0b0b1a 0%, #1a0a3e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* Efectos visuales (sin información sensible) */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 30% 40%, rgba(138, 43, 226, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(0, 255, 255, 0.2) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            font-size: 5em;
+            font-weight: 800;
+            background: linear-gradient(45deg, #ff6b9d, #c084fc, #4facfe);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 4s ease infinite;
+            letter-spacing: 8px;
+            filter: drop-shadow(0 0 30px #ff00ff);
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .game-card {
+            background: rgba(20, 20, 50, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s;
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.3);
+            border-color: #ff00ff;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .price {
+            font-size: 2.5em;
+            color: #00ffaa;
+            text-shadow: 0 0 20px #00ffaa;
+            margin: 15px 0;
+        }
+
+        .recharge-btn {
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .recharge-btn:hover {
+            background: #00ffff;
+            color: #0b0b1a;
+            box-shadow: 0 0 30px #00ffff;
+        }
+
+        /* Chat de Telegram */
+        .telegram-chat {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chat-button {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #0088cc, #00ffff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 30px #0088cc;
+            animation: pulse 2s infinite;
+            transition: 0.3s;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px #0088cc; }
+            50% { box-shadow: 0 0 50px #00ffff, 0 0 70px #0088cc; }
+        }
+
+        .chat-button svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            background: rgba(20, 20, 50, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid #00ffff;
+            display: none;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, #0088cc, #00ffff);
+            padding: 15px;
+            font-weight: 700;
+        }
+
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.bot {
+            background: rgba(0, 255, 255, 0.1);
+            margin-right: auto;
+        }
+
+        .message.user {
+            background: rgba(255, 0, 255, 0.2);
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #4facfe;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #151530, #0a0a20);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid #ff00ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div class="container">
+        <header class="header">
+            <div class="logo">EL PULPO</div>
+            <div style="color: #a8b9ff; letter-spacing: 6px; margin-top: 10px;">RECARGAS DIGITALES</div>
+        </header>
+
+        <!-- Grid de juegos (se llena dinámicamente) -->
+        <div class="games-grid" id="gamesGrid"></div>
+    </div>
+
+    <!-- Chat de Telegram -->
+    <div class="telegram-chat">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                🤖 SOPORTE EL PULPO
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">¡Hola! Soy el asistente de El Pulpo. ¿En qué puedo ayudarte?</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Escribe tu mensaje...">
+                <button onclick="sendMessage()" style="padding: 10px 20px; background: #0088cc; border: none; border-radius: 10px; color: white; cursor: pointer;">➤</button>
+            </div>
+        </div>
+        <div class="chat-button" onclick="toggleChat()">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 1.88.53 3.63 1.44 5.12L2 22l4.88-1.44C8.37 21.47 10.12 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Modal de pago -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h2 style="color: #00ffff; margin-bottom: 20px;">Confirmar Recarga</h2>
+            <div id="modalContent"></div>
+            <button onclick="closeModal()" style="margin-top: 20px; padding: 12px; background: transparent; border: 1px solid #ff4444; color: #ff4444; border-radius: 10px; cursor: pointer; width: 100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Scripts encriptados -->
+    <script src="config.encrypted.js"></script>
+    <script src="decrypt-worker.js"></script>
+    <script>
+        // ===== SOLO LÓGICA VISIBLE - DATOS SENSIBLES ENCRIPTADOS =====
+        
+        let decryptedConfig = null;
+        let chatOpen = false;
+        
+        // Inicializar sistema
+        async function init() {
+            try {
+                // Desencriptar configuración
+                decryptedConfig = await Decryptor.decryptConfig(ENCRYPTED_CONFIG);
+                
+                // Cargar productos
+                loadGames();
+                
+                // Inicializar chat de Telegram
+                initTelegramBot(decryptedConfig.telegram.botToken);
+                
+                console.log('✅ Sistema inicializado correctamente');
+            } catch (error) {
+                console.error('Error de inicialización:', error);
+            }
+        }
+        
+        function loadGames() {
+            const grid = document.getElementById('gamesGrid');
+            const games = decryptedConfig.games;
+            
+            grid.innerHTML = games.map(game => `
+                <div class="game-card">
+                    <div class="game-icon">${game.icon}</div>
+                    <div class="game-title">${game.name}</div>
+                    <div style="color: #b0c4ff; margin: 10px 0;">${game.product}</div>
+                    <div class="price">$${game.price}</div>
+                    <button class="recharge-btn" onclick="openPayment(${JSON.stringify(game).replace(/"/g, '&quot;')})">
+                        RECARGAR
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function openPayment(game) {
+            const modal = document.getElementById('paymentModal');
+            const content = document.getElementById('modalContent');
+            
+            content.innerHTML = `
+                <p style="color: white; margin-bottom: 20px;">${game.name} - ${game.product}</p>
+                <p style="color: #00ffaa; font-size: 2em; margin-bottom: 20px;">$${game.price}</p>
+                <input type="text" id="playerId" placeholder="ID de jugador" 
+                       style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); 
+                              border: 1px solid #4facfe; border-radius: 10px; color: white; margin-bottom: 20px;">
+                <button onclick="processPayment('${game.id}')" 
+                        style="width: 100%; padding: 15px; background: linear-gradient(45deg, #00ffff, #0088cc); 
+                               border: none; border-radius: 10px; color: #0b0b1a; font-weight: 700; cursor: pointer;">
+                    PAGAR AHORA
+                </button>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+        
+        async function processPayment(gameId) {
+            const playerId = document.getElementById('playerId').value;
+            if (!playerId) {
+                alert('Ingresa tu ID de jugador');
+                return;
+            }
+            
+            // Crear sesión de pago con datos encriptados
+            const paymentData = await PaymentProcessor.createSession(gameId, playerId, decryptedConfig);
+            
+            // Redirigir a pasarela de pago
+            window.location.href = paymentData.url;
+        }
+        
+        function closeModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        function toggleChat() {
+            const window = document.getElementById('chatWindow');
+            chatOpen = !chatOpen;
+            window.style.display = chatOpen ? 'block' : 'none';
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Añadir mensaje del usuario
+            addMessage(message, 'user');
+            
+            // Enviar a Telegram
+            await TelegramBot.sendMessage(decryptedConfig.telegram.botToken, 
+                                         decryptedConfig.telegram.chatId, 
+                                         message);
+            
+            input.value = '';
+            
+            // Simular respuesta del bot
+            setTimeout(() => {
+                addMessage('Gracias por tu mensaje. Un agente te responderá pronto.', 'bot');
+            }, 1000);
+        }
+        
+        function addMessage(text, type) {
+            const messages = %('chatMessages');%q%
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.textContent = text;
+            messages.appendChild(msgDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        // Inicializar al cargar
+        window.onload = init;
+    </script>
+</body>
+</html>
