@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL PULPO · Panel Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0b0b1a, #1a0a3e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        .login-container {
+            background: rgba(20, 20, 50, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 30px;
+            width: 400px;
+            border: 1px solid #00ffff;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+        }
+        
+        .admin-panel {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #4facfe;
+            border-radius: 10px;
+            color: white;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 10px;
+            color: #0b0b1a;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,255,255,0.3);
+        }
+        
+        .hidden { display: none; }
+        
+        .game-editor {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: rgba(0,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-container">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #00ffff;">🔐 ACCESO ADMIN</h2>
+        <input type="password" id="adminPassword" placeholder="Contraseña maestra">
+        <button onclick="login()">ACCEDER AL PANEL</button>
+        <p style="text-align: center; margin-top: 20px; opacity: 0.7;">Solo personal autorizado</p>
+    </div>
+    
+    <div id="adminPanel" class="admin-panel hidden">
+        <h1 style="color: #00ffff; margin-bottom: 30px;">🎮 PANEL DE CONTROL · EL PULPO</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Ventas Hoy</h3>
+                <div style="font-size: 2em; color: #00ffaa;">$1,234</div>
+            </div>
+            <div class="stat-card">
+                <h3>Recargas</h3>
+                <div style="font-size: 2em; color: #4facfe;">47</div>
+            </div>
+            <div class="stat-card">
+                <h3>Clientes</h3>
+                <div style="font-size: 2em; color: #c084fc;">23</div>
+            </div>
+        </div>
+        
+        <div style="margin: 40px 0;">
+            <h2>📝 EDITAR JUEGOS Y PRECIOS</h2>
+            <div id="gamesEditor"></div>
+        </div>
+        
+        <div style="margin: 40px 0;">
+            <h2>⚙️ CONFIGURACIÓN DE PAGOS</h2>
+            <label>Stripe Secret Key</label>
+            <input type="password" id="stripeKey" placeholder="sk_live_...">
+            
+            <label>PayPal Client ID</label>
+            <input type="text" id="paypalId" placeholder="Client ID de PayPal">
+            
+            <label>Email PayPal</label>
+            <input type="email" id="paypalEmail" placeholder="tucuenta@email.com">
+            
+            <label>Bot Token de Telegram</label>
+            <input type="password" id="telegramToken" placeholder="Bot Token">
+            
+            <label>Chat ID de Telegram</label>
+            <input type="text" id="telegramChatId" placeholder="ID del chat">
+            
+            <button onclick="saveConfig()">💾 GUARDAR CONFIGURACIÓN</button>
+        </div>
+        
+        <div style="margin: 40px 0;">
+            <h2>📊 ENCRIPTAR CONFIGURACIÓN</h2>
+            <button onclick="encryptAndDownload()">🔒 GENERAR ARCHIVO ENCRIPTADO</button>
+            <p style="margin-top: 10px; opacity: 0.7;">Esto generará el archivo config.encrypted.js seguro para producción</p>
+        </div>
+        
+        <button onclick="logout()" style="background: #ff4444;">CERRAR SESIÓN</button>
+    </div>
+    
+    <script>
+        const MASTER_PASSWORD = "ElPulpo2024!Secure";
+        let currentConfig = {};
+        
+        function login() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === MASTER_PASSWORD) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                loadCurrentConfig();
+            } else {
+                alert('Contraseña incorrecta');
+            }
+        }
+        
+        function logout() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminPassword').value = '';
+        }
+        
+        function loadCurrentConfig() {
+            // Cargar configuración guardada en localStorage
+            const saved = localStorage.getItem('el_pulpo_config');
+            if (saved) {
+                currentConfig = JSON.parse(saved);
+                populateFields();
+            }
+        }
+        
+        function populateFields() {
+            document.getElementById('stripeKey').value = currentConfig.stripeKey || '';
+            document.getElementById('paypalId').value = currentConfig.paypalId || '';
+            document.getElementById('paypalEmail').value = currentConfig.paypalEmail || '';
+            document.getElementById('telegramToken').value = currentConfig.telegramToken || '';
+            document.getElementById('telegramChatId').value = currentConfig.telegramChatId || '';
+        }
+        
+        function saveConfig() {
+            currentConfig = {
+                stripeKey: document.getElementById('stripeKey').value,
+                paypalId: document.getElementById('paypalId').value,
+                paypalEmail: document.getElementById('paypalEmail').value,
+                telegramToken: document.getElementById('telegramToken').value,
+                telegramChatId: document.getElementById('telegramChatId').value,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            localStorage.setItem('el_pulpo_config', JSON.stringify(currentConfig));
+            alert('✅ Configuración guardada localmente');
+        }
+        
+        async function encryptAndDownload() {
+            // Crear configuración encriptada
+            const config = {
+                stripe: { key: currentConfig.stripeKey },
+                paypal: { 
+                    clientId: currentConfig.paypalId,
+                    email: currentConfig.paypalEmail 
+                },
+                telegram: {
+                    botToken: currentConfig.telegramToken,
+                    chatId: currentConfig.telegramChatId
+                },
+                prices: {
+                    ff_100: 1.50,
+                    ff_500: 5.00,
+                    cod_500: 4.99,
+                    rbx_400: 4.99,
+                    bs_500: 3.99,
+                    pubg_300: 4.49,
+                    ml_250: 4.99,
+                    val_1000: 9.99
+                },
+                merchant: {
+                    id: 'ELPULPO_' + Date.now(),
+                    name: 'El Pulpo Recargas'
+                },
+                apiKey: this.generateApiKey()
+            };
+            
+            // Encriptar
+            const encrypted = await this.encryptData(JSON.stringify(config));
+            
+            // Crear archivo para descargar
+            const fileContent = `
+// CONFIGURACIÓN ENCRIPTADA - SEGURO PARA PRODUCCIÓN
+const ENCRYPTED_CONFIG = ${JSON.stringify(encrypted, null, 2)};
+
+const PUBLIC_GAMES = ${JSON.stringify(PUBLIC_GAMES, null, 2)};
+`;
+            
+            // Descargar archivo
+            const blob = new Blob([fileContent], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'config.encrypted.js';
+            a.click();
+            
+            alert('✅ Archivo encriptado generado. Reemplázalo en tu servidor.');
+        }
+        
+        async function encryptData(data) {
+            const encoder = new TextEncoder();
+            const key = await crypto.subtle.generateKey(
+                { name: 'AES-GCM', length: 256 },
+                true,
+                ['encrypt']
+            );
+            
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encrypted = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv },
+                key,
+                encoder.encode(data)
+            );
+            
+            return {
+                data: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
+                iv: Array.from(iv).map(b => b.toString(16).padStart(2, '0')).join(''),
+                salt: 'k9p2m5n8q1r4v7x0'
+            };
+        }
+        
+        function generateApiKey() {
+            return 'elp_' + Array.from(crypto.getRandomValues(new Uint8Array(16)))
+                .map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        
+        // Datos públicos de juegos (visibles)
+        const PUBLIC_GAMES = [
+            { id: "ff_100", name: "Free Fire", icon: "🔥", product: "100 Diamantes" },
+            { id: "ff_500", name: "Free Fire", icon: "💎", product: "500 Diamantes" },
+            { id: "cod_500", name: "Call of Duty", icon: "🎖️", product: "500 CP" },
+            { id: "rbx_400", name: "Roblox", icon: "🎮", product: "400 Robux" },
+            { id: "bs_500", name: "Blood Strike", icon: "💥", product: "500 Monedas" },
+            { id: "pubg_300", name: "PUBG Mobile", icon: "🍗", product: "300 UC" },
+            { id: "ml_250", name: "Mobile Legends", icon: "💠", product: "250 Diamantes" },
+            { id: "val_1000", name: "Valorant", icon: "🎯", product: "1000 VP" }
+        ];
+    </script>
+</body>
+</html>
